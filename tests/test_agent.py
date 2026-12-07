@@ -7,7 +7,7 @@ from unittest import mock
 
 from tests.helpers import FakeClient
 from agent import (
-    DEFAULT_MODEL, AgentError, GeminiAgent, UnavailableAgent, Verdict, WordPick,
+    DEFAULT_MODEL, DEFAULT_TIMEOUT_MS, AgentError, GeminiAgent, UnavailableAgent, Verdict, WordPick,
     build_agent_from_env,
 )
 
@@ -128,6 +128,25 @@ class ConfigTests(unittest.TestCase):
         with mock.patch.dict(os.environ, env, clear=True), mock.patch("dotenv.load_dotenv"):
             agent = GeminiAgent.from_env()
         self.assertEqual((agent._api_key, agent.model), ("secret-key", "gemini-3.5-flash-lite"))
+        self.assertEqual(agent.timeout_ms, DEFAULT_TIMEOUT_MS)
+
+    def test_from_env_reads_timeout(self):
+        env = {"GEMINI_API_KEY": "secret-key", "GEMINI_TIMEOUT_MS": "2500"}
+        with mock.patch.dict(os.environ, env, clear=True), mock.patch("dotenv.load_dotenv"):
+            agent = GeminiAgent.from_env()
+        self.assertEqual(agent.timeout_ms, 2500)
+
+    @mock.patch("google.genai.Client")
+    def test_sdk_client_has_a_bounded_timeout_and_no_internal_retries(self, client_factory):
+        agent = GeminiAgent(api_key="secret-key", timeout_ms=2500)
+        agent._get_client()
+        options = client_factory.call_args.kwargs["http_options"]
+        self.assertEqual(options.timeout, 2500)
+        self.assertEqual(options.retry_options.attempts, 1)
+
+    def test_timeout_must_be_positive(self):
+        with self.assertRaises(ValueError):
+            GeminiAgent(api_key="secret-key", timeout_ms=0)
 
     def test_without_a_key_the_app_gets_an_unavailable_agent(self):
         with mock.patch.dict(os.environ, {}, clear=True), mock.patch("dotenv.load_dotenv"):

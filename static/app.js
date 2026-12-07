@@ -32,7 +32,7 @@
       wrong_toast: 'نه، این نیست.',
       mic: 'ضبط صدا', mic_stop: 'پایان ضبط', transcribing: 'در حال تبدیل صدا به متن…',
       mic_denied: 'دسترسی به میکروفون ممکن نیست.', no_speech: 'صدایی شنیده نشد.',
-      ai_unavailable: 'هوش مصنوعی در دسترس نیست. کلید GEMINI_API_KEY را در فایل .env بررسی کن.',
+      ai_unavailable: 'هوش مصنوعی موقتاً در دسترس نیست. کمی بعد دوباره تلاش کن.',
       network: 'ارتباط با سرور برقرار نشد.',
       lang_btn: 'English',
     },
@@ -66,12 +66,13 @@
       wrong_toast: 'Nope, that is not it.',
       mic: 'Record voice', mic_stop: 'Stop recording', transcribing: 'Turning your voice into text…',
       mic_denied: 'Microphone access is not available.', no_speech: 'No speech detected.',
-      ai_unavailable: 'The AI is unavailable. Check GEMINI_API_KEY in your .env file.',
+      ai_unavailable: 'The AI is temporarily unavailable. Please try again shortly.',
       network: 'Could not reach the server.',
       lang_btn: 'فارسی',
     },
   };
   const CATEGORIES = ['any', 'animal', 'object', 'food', 'place', 'nature'];
+  const API_BASE_URL = (window.GAME_API_BASE_URL || '').replace(/\/+$/, '');
   const SUGGESTIONS = {
     fa: ['آیا جاندار است؟', 'آیا می‌شود آن را در دست گرفت؟', 'آیا در خانه پیدا می‌شود؟', 'آیا از آن می‌توان خورد؟', 'آیا بزرگ‌تر از یک انسان است؟'],
     en: ['Is it alive?', 'Can you hold it in your hand?', 'Is it found in a house?', 'Can you eat it?', 'Is it bigger than a person?'],
@@ -97,7 +98,7 @@
   async function api(path, options = {}) {
     let res;
     try {
-      res = await fetch(path, options);
+      res = await fetch(`${API_BASE_URL}${path}`, options);
     } catch {
       throw Object.assign(new Error(t('network')), { code: 'network' });
     }

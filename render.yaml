@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: 20-question-game-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT "main:create_app()"
+    healthCheckPath: /api/health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        value: https://uborna.github.io
+      - key: DB_PATH
+        value: /tmp/twentyq.db
+      - key: LOG_DIR
+        value: /tmp/logs

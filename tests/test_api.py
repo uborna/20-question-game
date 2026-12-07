@@ -36,8 +36,33 @@ class PagesTests(ApiTestCase):
         self.assertIn('dir="rtl"', html)
 
     def test_static_files_are_served(self):
-        for path in ("/static/app.js", "/static/style.css"):
+        for path in ("/static/app.js", "/static/config.js", "/static/style.css"):
             self.assertEqual(self.client.get(path).status_code, 200, path)
+
+    def test_api_allows_configured_github_pages_origin(self):
+        app = create_app(
+            {"TESTING": True, "DB_PATH": os.path.join(self._tmp.name, "cors.db"),
+             "LOG_DIR": LOG_DIR, "CORS_ORIGINS": "https://uborna.github.io"},
+            agent=self.agent,
+        )
+        response = app.test_client().options(
+            "/api/games",
+            headers={
+                "Origin": "https://uborna.github.io",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type",
+            },
+        )
+        self.assertEqual(response.headers["Access-Control-Allow-Origin"], "https://uborna.github.io")
+        self.assertIn("POST", response.headers["Access-Control-Allow-Methods"])
+        self.assertIn("Content-Type", response.headers["Access-Control-Allow-Headers"])
+        self.assertIn("Origin", response.headers["Vary"])
+
+    def test_api_does_not_allow_unconfigured_origins(self):
+        response = self.client.get(
+            "/api/health", headers={"Origin": "https://attacker.example"}
+        )
+        self.assertNotIn("Access-Control-Allow-Origin", response.headers)
 
     def test_health(self):
         self.assertEqual(self.client.get("/api/health").get_json(), {"status": "ok", "ai": True})

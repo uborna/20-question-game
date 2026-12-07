@@ -60,9 +60,19 @@ def create_app(test_config: Optional[dict[str, Any]] = None, agent: Optional[Gam
         DB_PATH=os.getenv("DB_PATH", os.path.join(BASE_DIR, "twentyq.db")),
         MAX_CONTENT_LENGTH=MAX_AUDIO_BYTES + 64 * 1024,
         JSON_AS_ASCII=False,
+        CORS_ORIGINS=os.getenv("CORS_ORIGINS", ""),
     )
     if test_config:
         app.config.update(test_config)
+
+    configured_origins = app.config["CORS_ORIGINS"]
+    if isinstance(configured_origins, str):
+        configured_origins = configured_origins.split(",")
+    cors_origins = {
+        origin.strip().rstrip("/")
+        for origin in configured_origins
+        if isinstance(origin, str) and origin.strip()
+    }
 
     setup_logging(app.config.get("LOG_LEVEL"), app.config.get("LOG_DIR"))
     agent = agent or build_agent_from_env()
@@ -80,6 +90,12 @@ def create_app(test_config: Optional[dict[str, Any]] = None, agent: Optional[Gam
         if request.path.startswith("/api/"):
             logger.info("%s %s -> %d (%d ms)", request.method, request.path, resp.status_code,
                         (time.perf_counter() - g.t0) * 1000)
+            origin = request.headers.get("Origin", "").rstrip("/")
+            if origin and origin in cors_origins:
+                resp.headers["Access-Control-Allow-Origin"] = origin
+                resp.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+                resp.headers["Access-Control-Allow-Headers"] = "Content-Type"
+                resp.vary.add("Origin")
         return resp
 
     # -- errors ------------------------------------------------------------

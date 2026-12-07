@@ -29,6 +29,7 @@ from typing import Any, Callable, Optional, Protocol, Sequence
 logger = logging.getLogger("twentyq.agent")
 
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
+DEFAULT_TIMEOUT_MS = 15_000
 
 LANGUAGE_NAMES = {"fa": "Persian (Farsi)", "en": "English"}
 
@@ -195,13 +196,17 @@ class GeminiAgent:
         max_retries: int = 2,
         retry_delay: float = 0.8,
         thinking_level: Optional[str] = None,
+        timeout_ms: int = DEFAULT_TIMEOUT_MS,
     ) -> None:
         if client is None and not api_key:
             raise AgentError("GEMINI_API_KEY is not set")
+        if timeout_ms <= 0:
+            raise ValueError("timeout_ms must be positive")
         self.model = model or os.getenv("GEMINI_MODEL") or DEFAULT_MODEL
         self.max_retries = max_retries
         self.retry_delay = retry_delay
         self.thinking_level = thinking_level
+        self.timeout_ms = timeout_ms
         self._api_key = api_key
         self._client = client
         logger.info("agent ready model=%s", self.model)
@@ -220,6 +225,7 @@ class GeminiAgent:
             api_key=key,
             model=os.getenv("GEMINI_MODEL") or DEFAULT_MODEL,
             thinking_level=os.getenv("GEMINI_THINKING_LEVEL") or None,
+            timeout_ms=int(os.getenv("GEMINI_TIMEOUT_MS", str(DEFAULT_TIMEOUT_MS))),
         )
 
     # -- plumbing ----------------------------------------------------------
@@ -227,9 +233,16 @@ class GeminiAgent:
         if self._client is None:
             try:
                 from google import genai
+                from google.genai import types
             except ImportError as exc:  # pragma: no cover - depends on env
                 raise AgentError("Install the SDK: pip install google-genai") from exc
-            self._client = genai.Client(api_key=self._api_key)
+            self._client = genai.Client(
+                api_key=self._api_key,
+                http_options=types.HttpOptions(
+                    timeout=self.timeout_ms,
+                    retry_options=types.HttpRetryOptions(attempts=1),
+                ),
+            )
         return self._client
 
     def _generate(
