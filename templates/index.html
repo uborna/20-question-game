@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14120f">
+  <title>بیست سؤال</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='5') }}">
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <span class="shape s1"></span><span class="shape s2"></span><span class="shape s3"></span>
+  <span class="bignum" id="bignum">۲۰</span>
+</div>
+
+<main class="shell">
+  <header class="top">
+    <h1 data-i18n="title">بیست سؤال</h1>
+    <div class="top-actions">
+      <button id="themeBtn" class="text-btn" type="button"></button>
+      <button id="langBtn" class="text-btn" type="button"></button>
+    </div>
+  </header>
+
+  <!-- Start screen -->
+  <section id="start" class="screen">
+    <div class="hero glass">
+      <p class="kicker" data-i18n="kicker"></p>
+      <p class="lead" data-i18n="lead"></p>
+
+      <ol class="how">
+        <li data-i18n="how1"></li>
+        <li data-i18n="how2"></li>
+        <li data-i18n="how3"></li>
+      </ol>
+
+      <fieldset class="cats">
+        <legend data-i18n="pick_category"></legend>
+        <div id="chips" class="chips"></div>
+      </fieldset>
+      <button id="startBtn" class="cta" type="button" data-i18n="start"></button>
+      <p id="startError" class="error" role="alert" hidden></p>
+    </div>
+  </section>
+
+  <!-- Game screen -->
+  <section id="play" class="screen" hidden>
+    <div class="meter glass">
+      <div class="meter-head">
+        <p id="remaining" class="remaining"></p>
+        <span id="catPill" class="pill" hidden></span>
+      </div>
+      <ol id="lanterns" class="lanterns" aria-hidden="true"></ol>
+    </div>
+
+    <div class="log-wrap">
+      <div id="empty" class="empty glass" hidden>
+        <p data-i18n="empty_title" class="empty-title"></p>
+        <div id="suggest" class="suggest"></div>
+      </div>
+      <ol id="log" class="log glass" aria-live="polite"></ol>
+
+      <div id="result" class="result glass" hidden>
+        <p id="resultTitle" class="result-title"></p>
+        <p id="resultWord" class="result-word"></p>
+        <button id="againBtn" class="cta" type="button" data-i18n="play_again"></button>
+      </div>
+    </div>
+
+    <form id="composer" class="composer glass" autocomplete="off">
+      <p id="lastNote" class="note" hidden data-i18n="last_guess"></p>
+      <div class="row">
+        <input id="input" type="text" maxlength="200" enterkeyhint="send">
+        <button id="micBtn" class="sq" type="button" hidden>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.93V21h2v-2.07A7 7 0 0 0 19 12h-2Z"/></svg>
+        </button>
+        <button id="sendBtn" class="sq solid" type="submit" aria-label="send">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z"/></svg>
+        </button>
+      </div>
+      <div class="row actions">
+        <span id="hint" class="hint"></span>
+        <button id="giveUpBtn" class="text-btn danger" type="button" data-i18n="give_up"></button>
+      </div>
+      <button id="modeBtn" type="button" hidden></button>
+    </form>
+  </section>
+</main>
+
+<div id="toast" class="toast glass" role="status" aria-live="polite" hidden></div>
+<script src="{{ url_for('static', filename='app.js', v='5') }}" defer></script>
+</body>
+</html>

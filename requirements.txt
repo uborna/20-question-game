@@ -1,0 +1,4 @@
+Flask>=3.0
+python-dotenv>=1.0
+google-genai>=2.3.0   # Interactions API (client.interactions) needs 2.3.0+
+pytest>=8.0           # optional: tests also run with `python -m unittest`
